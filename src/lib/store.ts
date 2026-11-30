@@ -30,8 +30,8 @@ export interface Log {
   note?: string
 }
 
-const KEY = 'salle:v1'
-const PROFILE_KEY = 'salle:profil'
+const KEY = 'tygri:v1'
+const PROFILE_KEY = 'tygri:profil'
 
 type State = Record<string, Rec>
 

@@ -40,7 +40,7 @@ export default function App() {
     <>
       {!inSession && (
         <header className="top">
-          <strong className="brand">Salle</strong>
+          <strong className="brand">Tygri</strong>
           <div className="seg" role="tablist" aria-label="Profil">
             {settings.profiles.map((p) => (
               <button key={p.id} role="tab" aria-selected={p.id === profileId}

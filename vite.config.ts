@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Salle',
-        short_name: 'Salle',
+        name: 'Tygri',
+        short_name: 'Tygri',
         description: 'Programme et suivi de nos séances de sport',
         lang: 'fr',
         display: 'standalone',

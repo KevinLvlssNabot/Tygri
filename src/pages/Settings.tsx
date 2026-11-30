@@ -100,7 +100,7 @@ function Backup() {
     const blob = new Blob([JSON.stringify(getAll(), null, 1)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `salle-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `tygri-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(a.href)
   }

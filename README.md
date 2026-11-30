@@ -1,4 +1,4 @@
-# Salle
+# Tygri
 
 Application web de suivi de sport pour 2 personnes. Elle s'installe sur l'écran d'accueil du téléphone.
 
