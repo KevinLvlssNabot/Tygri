@@ -18,3 +18,7 @@ create policy "records_owner" on public.records
   for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Droits d'accès : seuls les comptes connectés lisent et écrivent. Les visiteurs anonymes n'ont aucun droit.
+revoke all on public.records from anon, authenticated;
+grant select, insert, update, delete on public.records to authenticated;
