@@ -1,8 +1,8 @@
 import { useState, useSyncExternalStore } from 'react'
 import { getAll, getSettings, replaceAll, saveSettings, type Rec } from '../lib/store'
 import { getSyncStatus, signIn, signOut, subscribeSync, syncConfigured, syncNow } from '../lib/sync'
-import { mondayOf, type Settings as S } from '../lib/plan'
-import { Stepper } from '../components'
+import { HOME_FOCUS, homeFocusOf, mondayOf, type Settings as S } from '../lib/plan'
+import { Chips, Stepper } from '../components'
 
 export default function Settings({ setup }: { setup?: boolean }) {
   const stored = getSettings()
@@ -17,18 +17,24 @@ export default function Settings({ setup }: { setup?: boolean }) {
       <h1>{setup ? 'Bienvenue' : 'Réglages'}</h1>
       {setup && <p className="muted">Réglez votre semaine. Vous pouvez changer ces valeurs plus tard.</p>}
 
-      <section className="card">
+      <section className="panel">
         <h2>Profils</h2>
         {s.profiles.map((p, i) => (
-          <div key={p.id} className="profile">
+          <div key={p.id} className={`profile p${i}`}>
             <label className="field"><span>Prénom</span>
               <input value={p.name} onChange={(e) => setProfile(i, { name: e.target.value })} /></label>
             <Stepper label="Séances maison par semaine" value={p.homeSessions} min={0} max={3} onChange={(n) => setProfile(i, { homeSessions: n })} />
+            {p.homeSessions > 0 && (
+              <>
+                <p className="muted small">Thème de la séance maison</p>
+                <Chips label={`Thème de la séance maison de ${p.name}`} options={HOME_FOCUS} value={homeFocusOf(p)} onChange={(homeFocus) => setProfile(i, { homeFocus })} />
+              </>
+            )}
           </div>
         ))}
       </section>
 
-      <section className="card">
+      <section className="panel">
         <h2>Semaine à la salle</h2>
         <Stepper label="Séances de musculation" value={s.strengthSessions} min={0} max={6} onChange={(n) => set({ strengthSessions: n })} />
         <Stepper label="Séances de cardio" value={s.cardioSessions} min={0} max={3} onChange={(n) => set({ cardioSessions: n })} />
@@ -41,7 +47,7 @@ export default function Settings({ setup }: { setup?: boolean }) {
       </section>
 
       {setup ? (
-        <button className="btn" onClick={() => saveSettings({ ...draft, profiles: draft.profiles.map((p, i) => ({ ...p, name: p.name.trim() || `Profil ${i + 1}` })) })}>
+        <button className="btn" onClick={() => { window.scrollTo(0, 0); saveSettings({ ...draft, profiles: draft.profiles.map((p, i) => ({ ...p, name: p.name.trim() || `Profil ${i + 1}` })) }) }}>
           Commencer
         </button>
       ) : (
@@ -61,7 +67,7 @@ function Sync() {
   const go = async (create: boolean) => { setBusy(true); setMsg(await signIn(email.trim(), password, create)); setBusy(false) }
 
   return (
-    <section className="card">
+    <section className="panel">
       <h2>Synchronisation</h2>
       {st.state === 'off' ? (
         <p className="muted">La synchronisation n'est pas configurée. Les données restent sur ce téléphone. Le fichier README explique la configuration.</p>
@@ -113,7 +119,7 @@ function Backup() {
     } catch { setMsg('Ce fichier n\'est pas une sauvegarde valide.') }
   }
   return (
-    <section className="card">
+    <section className="panel">
       <h2>Sauvegarde</h2>
       <div className="row">
         <button className="btn ghost" onClick={exportJson}>Exporter</button>

@@ -45,6 +45,19 @@ describe('programme', () => {
     expect(plan[0].items[0].exerciseId).toBe('Machine_Bench_Press')
     expect(base.exerciseId).not.toBe('')
   })
+  it('compose la séance maison selon les thèmes du profil', () => {
+    const home = (focus?: ('abdos' | 'haut' | 'bas')[]) =>
+      weekPlan({ ...s, profiles: [{ ...s.profiles[0], homeFocus: focus }, s.profiles[1]] }, 0, {}, 'p1').find((p) => p.kind === 'home')!
+    expect(home().focus).toBe('Abdominaux')
+    expect(home().items).toHaveLength(8)
+    expect(home().items.every((i) => /Abdo|Oblique|Lombaires/i.test(EX[i.exerciseId].muscles))).toBe(true)
+    const mixed = home(['abdos', 'haut'])
+    expect(mixed.focus).toBe('Abdominaux + Haut du corps')
+    expect(mixed.items).toHaveLength(8)
+    const ids = mixed.items.map((i) => i.exerciseId)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(home(['abdos']).items[0].overrideKey).not.toBe(mixed.items[0].overrideKey)
+  })
   it('change le cardio chaque semaine', () => {
     const c = (w: number) => weekPlan(s, w, {}, 'p2').find((p) => p.kind === 'cardio')!.cardio!
     expect(c(0).title).not.toBe(c(1).title)

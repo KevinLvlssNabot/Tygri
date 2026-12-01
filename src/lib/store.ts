@@ -2,7 +2,7 @@
 // Chaque donnée est un « enregistrement » : { id, kind, data, updatedAt }.
 // Règle de fusion : l'enregistrement le plus récent gagne.
 import { useSyncExternalStore } from 'react'
-import { DEFAULT_SETTINGS, mondayOf, toIso, type Overrides, type Settings } from './plan'
+import { DEFAULT_SETTINGS, mondayOf, toIso, type Overrides, type PlannedItem, type Settings } from './plan'
 
 export interface Rec<T = unknown> {
   id: string
@@ -28,6 +28,8 @@ export interface Log {
   cardio?: { modeId: string; minutes: number | null; km: number | null; effort: number | null }
   stretched?: boolean
   note?: string
+  /** Copie du programme au moment de la fin de séance. Elle garde l'historique lisible si les réglages changent. */
+  plan?: { focus: string; items: PlannedItem[]; stretches: string[] }
 }
 
 const KEY = 'tygri:v1'
@@ -144,6 +146,20 @@ export function getProfileId(): string {
 }
 export function setProfileId(id: string) {
   localStorage.setItem(PROFILE_KEY, id)
+  version++
+  listeners.forEach((l) => l())
+}
+
+// ---- Minuteurs de repos : 1 par profil, propres à ce téléphone ----
+
+const REST_KEY = 'tygri:repos'
+let rests: Record<string, number> = (() => { try { return JSON.parse(localStorage.getItem(REST_KEY) ?? '{}') } catch { return {} } })()
+export const getRest = (profileId: string): number | null => rests[profileId] ?? null
+export function setRest(profileId: string, until: number | null) {
+  rests = { ...rests }
+  if (until) rests[profileId] = until
+  else delete rests[profileId]
+  try { localStorage.setItem(REST_KEY, JSON.stringify(rests)) } catch { /* stockage bloqué */ }
   version++
   listeners.forEach((l) => l())
 }

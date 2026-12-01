@@ -30,7 +30,7 @@ export default function Progress({ profileId }: { profileId: string }) {
       </div>
 
       <h2>Charges</h2>
-      {rows.length === 0 && <p className="card muted">Aucune donnée. Validez des séries pendant une séance.</p>}
+      {rows.length === 0 && <p className="panel muted">Aucune donnée. Validez des séries pendant une séance.</p>}
       <ul className="list">
         {rows.map(({ ex, h }) => {
           const first = h[0], last = h[h.length - 1]
@@ -38,15 +38,15 @@ export default function Progress({ profileId }: { profileId: string }) {
           const delta = weighted ? last.top - first.top : last.best - first.best
           return (
             <li key={ex.id}>
-              <a className="card session" href={`#/exo/${ex.id}`}>
+              <a className="row-link" href={`#/exo/${ex.id}`}>
                 <Media ex={ex} small />
                 <span className="grow">
                   <strong>{ex.name}</strong>
-                  <small className="muted">{h.length} séance{h.length > 1 ? 's' : ''} · {dateFr(last.date)}</small>
+                  <span className="sub">{h.length} séance{h.length > 1 ? 's' : ''}, {dateFr(last.date)}</span>
                 </span>
                 <span className="right">
                   <strong>{weighted ? `${fmt(last.top)} kg` : `${fmt(last.best)} ${ex.unit === 's' ? 's' : 'rép.'}`}</strong>
-                  {h.length > 1 && <small className={delta > 0 ? 'up' : 'muted'}>{delta > 0 ? '+' : ''}{fmt(delta)}</small>}
+                  {h.length > 1 && <span className={delta > 0 ? 'sub up' : 'sub'}>{delta > 0 ? '+' : ''}{fmt(delta)}</span>}
                 </span>
               </a>
             </li>
@@ -55,15 +55,15 @@ export default function Progress({ profileId }: { profileId: string }) {
       </ul>
 
       <h2>Cardio</h2>
-      {cardio.length === 0 && <p className="card muted">Aucune séance de cardio terminée.</p>}
+      {cardio.length === 0 && <p className="panel muted">Aucune séance de cardio terminée.</p>}
       {cardio.length > 0 && (
-        <section className="card">
+        <section className="panel">
           <Chart unit="min" points={cardio.map((l) => ({ date: l.date, value: l.cardio!.minutes! }))} />
           <ul className="plain">
             {cardio.slice(-8).reverse().map((l) => (
               <li key={l.week + l.sessionKey}>
-                <span>{dateFr(l.date)} · {CARDIO_MODES.find((m) => m.id === l.cardio!.modeId)?.name ?? 'Autre'}</span>
-                <span>{l.cardio!.minutes} min{l.cardio!.km ? ` · ${fmt(l.cardio!.km)} km` : ''}</span>
+                <span>{dateFr(l.date)}, {CARDIO_MODES.find((m) => m.id === l.cardio!.modeId)?.name ?? 'Autre'}</span>
+                <span>{l.cardio!.minutes} min{l.cardio!.km ? `, ${fmt(l.cardio!.km)} km` : ''}</span>
               </li>
             ))}
           </ul>

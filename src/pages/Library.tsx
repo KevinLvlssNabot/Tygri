@@ -12,16 +12,16 @@ export function Library() {
     <>
       <h1>Exercices</h1>
       <input type="search" placeholder="Chercher un exercice, un muscle, un appareil" value={q} onChange={(e) => setQ(e.target.value)} />
-      {found.length === 0 && <p className="card muted">Aucun exercice trouvé.</p>}
+      {found.length === 0 && <p className="panel muted">Aucun exercice trouvé.</p>}
       {groups.map((g: Pattern) => (
         <section key={g}>
           <h2>{PATTERN_LABEL[g]}</h2>
           <ul className="list">
             {found.filter((e) => e.pattern === g).map((e) => (
               <li key={e.id}>
-                <a className="card session" href={`#/exo/${e.id}`}>
+                <a className="row-link" href={`#/exo/${e.id}`}>
                   <Media ex={e} small />
-                  <span className="grow"><strong>{e.name}</strong><small className="muted">{e.muscles} · {e.equip}</small></span>
+                  <span className="grow"><strong>{e.name}</strong><span className="sub">{e.muscles}, {e.equip}</span></span>
                 </a>
               </li>
             ))}
@@ -36,7 +36,7 @@ export function ExercisePage({ id, profileId }: { id: string; profileId: string 
   const ex = EX[id]
   const [editing, setEditing] = useState(false)
   const [url, setUrl] = useState('')
-  if (!ex) return <p className="card">Exercice inconnu.</p>
+  if (!ex) return <p className="panel">Exercice inconnu.</p>
   const video = getVideo(id)
   const vid = video ? youtubeId(video) : undefined
   const h = historyOf(profileId, id)
@@ -44,16 +44,15 @@ export function ExercisePage({ id, profileId }: { id: string; profileId: string 
 
   return (
     <>
-      <button className="back" onClick={() => history.back()}>‹ Retour</button>
       <h1>{ex.name}</h1>
-      <p className="muted">{ex.muscles} · {ex.equip}</p>
+      <p className="muted">{ex.muscles}, {ex.equip}</p>
       <Media ex={ex} />
-      <section className="card">
+      <section className="panel">
         <h2>Exécution</h2>
         <ol className="steps">{ex.tips.split(/(?<=\.)\s+/).map((t) => <li key={t}>{t}</li>)}</ol>
       </section>
 
-      <section className="card">
+      <section className="panel">
         <h2>Vidéo</h2>
         {vid ? (
           <div className="video"><iframe src={`https://www.youtube-nocookie.com/embed/${vid}`} title={`Vidéo : ${ex.name}`} allowFullScreen loading="lazy" /></div>
@@ -72,7 +71,7 @@ export function ExercisePage({ id, profileId }: { id: string; profileId: string 
       </section>
 
       {ex.pattern !== 'stretch' && ex.pattern !== 'cardio' && (
-        <section className="card">
+        <section className="panel">
           <h2>Historique</h2>
           {h.length === 0 && <p className="muted">Aucune série validée pour ce profil.</p>}
           {h.length > 0 && (
@@ -83,7 +82,7 @@ export function ExercisePage({ id, profileId }: { id: string; profileId: string 
                 {h.slice(-10).reverse().map((p) => (
                   <li key={p.date}>
                     <span>{dateFr(p.date)}</span>
-                    <span>{p.sets.map((x) => (x.w ? `${x.r}×${fmt(x.w)}` : `${x.r}`)).join(' · ')}{weighted ? ' kg' : ''}</span>
+                    <span>{p.sets.map((x) => (x.w ? `${x.r}×${fmt(x.w)}` : `${x.r}`)).join('  ')}{weighted ? ' kg' : ''}</span>
                   </li>
                 ))}
               </ul>

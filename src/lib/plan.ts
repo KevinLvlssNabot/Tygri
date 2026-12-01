@@ -8,7 +8,19 @@ export interface Profile {
   name: string
   /** Nombre de séances maison (poids du corps) par semaine. */
   homeSessions: number
+  /** Thèmes de la séance maison. Absent : abdominaux. */
+  homeFocus?: HomeFocus[]
 }
+
+export type HomeFocus = 'abdos' | 'full' | 'haut' | 'bas' | 'cardio'
+export const HOME_FOCUS: { id: HomeFocus; label: string }[] = [
+  { id: 'abdos', label: 'Abdos' },
+  { id: 'full', label: 'Corps entier' },
+  { id: 'haut', label: 'Haut du corps' },
+  { id: 'bas', label: 'Bas du corps' },
+  { id: 'cardio', label: 'Cardio' },
+]
+export const homeFocusOf = (p?: Profile): HomeFocus[] => (p?.homeFocus?.length ? p.homeFocus : ['abdos'])
 
 export interface Settings {
   /** Lundi de la première semaine (AAAA-MM-JJ). */
@@ -22,7 +34,10 @@ export interface Settings {
 
 export interface PlannedItem {
   slot: number
-  pattern: Pattern
+  /** Famille d'exercices : sert au choix et au remplacement. */
+  pool: PoolKey
+  /** Clé d'enregistrement d'un remplacement. */
+  overrideKey: string
   exerciseId: string
   sets: number
   repMin: number
@@ -50,9 +65,16 @@ export interface PlannedSession {
 export type Overrides = Record<string, string>
 
 type Tier = 'main' | 'second' | 'iso' | 'core'
-type Slot = [Pattern, Tier]
+/** Familles composées : elles regroupent des exercices de plusieurs familles du catalogue. */
+const MIXED = {
+  absStatic: ['Plank', 'Side_Bridge', 'Dead_Bug', 'Superman'],
+  absLow: [...byPattern('bwAbsLow').map((e) => e.id), 'Reverse_Crunch'],
+  absRot: [...byPattern('bwObliques').map((e) => e.id), 'Russian_Twist'],
+}
+export type PoolKey = Pattern | keyof typeof MIXED
+type Slot = [PoolKey, Tier]
 
-const TIERS: Record<Tier, Omit<PlannedItem, 'slot' | 'pattern' | 'exerciseId'>> = {
+const TIERS: Record<Tier, Pick<PlannedItem, 'sets' | 'repMin' | 'repMax' | 'rest'>> = {
   main: { sets: 4, repMin: 6, repMax: 10, rest: 120 },
   second: { sets: 3, repMin: 8, repMax: 12, rest: 90 },
   iso: { sets: 3, repMin: 10, repMax: 15, rest: 60 },
@@ -89,8 +111,29 @@ const SPLITS: Record<number, Template[]> = {
   6: [PUSH, PULL, LEGS, UPPER_A, LOWER_B, FULL_B],
 }
 
-const HOME: Template = { title: 'Séance maison', focus: 'Poids du corps, corps entier', zone: ['jambes', 'haut', 'dos'],
-  slots: [['bwLegs', 'second'], ['bwPush', 'second'], ['bwGlute', 'second'], ['bwPull', 'second'], ['bwLegs', 'second'], ['bwPush', 'second'], ['bwCore', 'core'], ['bwCardio', 'core']] }
+const HOME: Record<HomeFocus, { focus: string; zone: string[]; slots: Slot[] }> = {
+  abdos: { focus: 'Abdominaux', zone: ['dos'],
+    slots: [['bwCore', 'core'], ['absLow', 'core'], ['absRot', 'core'], ['absStatic', 'core'], ['bwCore', 'core'], ['absLow', 'core'], ['absRot', 'core'], ['absStatic', 'core']] },
+  full: { focus: 'Corps entier', zone: ['jambes', 'haut', 'dos'],
+    slots: [['bwLegs', 'second'], ['bwPush', 'second'], ['bwGlute', 'second'], ['bwPull', 'second'], ['bwLegs', 'second'], ['bwPush', 'second'], ['bwCore', 'core'], ['bwCardio', 'core']] },
+  haut: { focus: 'Haut du corps', zone: ['haut'],
+    slots: [['bwPush', 'second'], ['bwPull', 'second'], ['bwPush', 'second'], ['bwPull', 'second'], ['bwPush', 'second'], ['absStatic', 'core']] },
+  bas: { focus: 'Bas du corps', zone: ['jambes'],
+    slots: [['bwLegs', 'second'], ['bwGlute', 'second'], ['bwLegs', 'second'], ['bwGlute', 'second'], ['bwLegs', 'second'], ['bwCardio', 'core']] },
+  cardio: { focus: 'Cardio', zone: ['jambes', 'dos'],
+    slots: [['bwCardio', 'core'], ['bwLegs', 'second'], ['bwCardio', 'core'], ['bwPush', 'second'], ['bwCardio', 'core'], ['bwCore', 'core'], ['bwCardio', 'core']] },
+}
+
+/** Séance maison : 1 thème donne la séance complète du thème. Plusieurs thèmes se partagent 8 exercices. */
+function homeTemplate(focus: HomeFocus[]): Template {
+  const per = focus.length === 1 ? 8 : Math.ceil(8 / focus.length)
+  return {
+    title: 'Séance maison',
+    focus: focus.map((f) => HOME[f].focus).join(' + '),
+    zone: [...new Set(focus.flatMap((f) => HOME[f].zone))],
+    slots: focus.flatMap((f) => HOME[f].slots.slice(0, per)),
+  }
+}
 
 const CARDIO: Omit<CardioPlan, 'modeId'>[] = [
   { title: 'Intervalles courts', minutes: 30, steps: ['5 min : échauffement facile', '8 fois : 1 min rapide, puis 1 min 30 lente', '5 min : retour au calme'] },
@@ -137,15 +180,16 @@ function hash(str: string): number {
 }
 
 /** Ordre fixe et mélangé des exercices d'une famille. */
-function pool(pattern: Pattern): string[] {
-  return byPattern(pattern).map((e) => e.id).sort((a, b) => hash(a + pattern) - hash(b + pattern))
+function pool(key: PoolKey): string[] {
+  const ids = key in MIXED ? MIXED[key as keyof typeof MIXED] : byPattern(key as Pattern).map((e) => e.id)
+  return [...ids].sort((a, b) => hash(a + key) - hash(b + key))
 }
 
 export const overrideKey = (block: number, sessionKey: string, slot: number, profileId?: string) =>
   `ov:${profileId ? profileId + ':' : ''}${block}:${sessionKey}:${slot}`
 
-function build(t: Template, key: string, kind: 'strength' | 'home', block: number, used: Map<Pattern, number>,
-  overrides: Overrides, profileId?: string): PlannedSession {
+function build(t: Template, key: string, kind: 'strength' | 'home', block: number, used: Map<PoolKey, number>,
+  overrides: Overrides, ovBase = key, profileId?: string): PlannedSession {
   const taken = new Set<string>()
   const items = t.slots.map(([pattern, tier], slot): PlannedItem => {
     const p = pool(pattern)
@@ -156,12 +200,13 @@ function build(t: Template, key: string, kind: 'strength' | 'home', block: numbe
     const at = block * stride + n
     let exerciseId = p[at % p.length]
     for (let i = 1; taken.has(exerciseId) && i < p.length; i++) exerciseId = p[(at + i) % p.length]
-    const swapped = overrides[overrideKey(block, key, slot, profileId)]
+    const ovKey = overrideKey(block, ovBase, slot, profileId)
+    const swapped = overrides[ovKey]
     if (swapped && EX[swapped]) exerciseId = swapped
     taken.add(exerciseId)
     const base = TIERS[tier]
     const timed = EX[exerciseId].unit === 's'
-    return { slot, pattern, exerciseId, ...base, ...(timed ? { repMin: 30, repMax: 60 } : {}) }
+    return { slot, pool: pattern, overrideKey: ovKey, exerciseId, ...base, ...(timed ? { repMin: 30, repMax: 60 } : {}) }
   })
   return { key, kind, title: t.title, focus: t.focus, items, stretches: stretchesFor(t.zone, block + hash(key)) }
 }
@@ -181,7 +226,7 @@ function stretchesFor(zones: string[], seed: number): string[] {
 export function weekPlan(s: Settings, week: number, overrides: Overrides, profileId: string): PlannedSession[] {
   const block = blockOf(s, week)
   const out: PlannedSession[] = []
-  const used = new Map<Pattern, number>()
+  const used = new Map<PoolKey, number>()
   const split = SPLITS[Math.min(6, Math.max(0, s.strengthSessions))] ?? []
   split.forEach((t, i) => out.push(build(t, `s${i + 1}`, 'strength', block, used, overrides)))
 
@@ -194,11 +239,15 @@ export function weekPlan(s: Settings, week: number, overrides: Overrides, profil
     })
   }
 
-  const home = s.profiles.find((p) => p.id === profileId)?.homeSessions ?? 0
-  const usedHome = new Map<Pattern, number>()
-  for (let i = 0; i < home; i++) out.push(build(HOME, `h${i + 1}`, 'home', block, usedHome, overrides, profileId))
+  const profile = s.profiles.find((p) => p.id === profileId)
+  const focus = homeFocusOf(profile)
+  const usedHome = new Map<PoolKey, number>()
+  for (let i = 0; i < (profile?.homeSessions ?? 0); i++) {
+    const key = `h${i + 1}`
+    out.push(build(homeTemplate(focus), key, 'home', block, usedHome, overrides, `${key}@${focus.join('+')}`, profileId))
+  }
   return out
 }
 
 /** Exercices possibles pour remplacer un exercice (même famille). */
-export const alternatives = (item: PlannedItem) => byPattern(item.pattern).filter((e) => e.id !== item.exerciseId)
+export const alternatives = (item: PlannedItem) => pool(item.pool).filter((id) => id !== item.exerciseId).map((id) => EX[id])

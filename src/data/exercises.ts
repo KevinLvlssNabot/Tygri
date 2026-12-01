@@ -6,7 +6,7 @@ export type Pattern =
   | 'squat' | 'hinge' | 'lunge' | 'glute' | 'quadIso' | 'hamIso' | 'calves'
   | 'pushH' | 'pushIncline' | 'chestIso' | 'pushV' | 'lateral' | 'rearDelt'
   | 'pullV' | 'pullH' | 'biceps' | 'triceps' | 'core'
-  | 'bwLegs' | 'bwPush' | 'bwPull' | 'bwGlute' | 'bwCore' | 'bwCardio'
+  | 'bwLegs' | 'bwPush' | 'bwPull' | 'bwGlute' | 'bwCore' | 'bwAbsLow' | 'bwObliques' | 'bwCardio'
   | 'stretch' | 'cardio'
 
 export type Equip = 'barre' | 'haltères' | 'poulie' | 'machine' | 'poids du corps' | 'cardio'
@@ -184,10 +184,27 @@ const data: Partial<Record<Pattern, Row[]>> = {
   ],
   bwCore: [
     ['Crunches', 'Crunch', 'Abdominaux', C, 'Enroulez les épaules vers le bassin. Gardez le bas du dos au sol.'],
-    ['Air_Bike', 'Crunch vélo', 'Abdominaux, obliques', C, 'Amenez le coude vers le genou opposé. Alternez sans tirer sur la nuque.'],
-    ['Flutter_Kicks', 'Battements de jambes', 'Bas des abdominaux', C, 'Allongez-vous, jambes tendues près du sol. Faites des petits battements.', 's'],
-    ['Scissor_Kick', 'Ciseaux', 'Abdominaux', C, 'Croisez les jambes tendues près du sol. Gardez le bas du dos au sol.', 's'],
+    ['Sit-Up', 'Relevé de buste', 'Abdominaux', C, 'Allongez-vous, genoux fléchis. Montez le buste jusqu\'aux genoux. Descendez lentement.'],
+    ['Tuck_Crunch', 'Crunch jambes levées', 'Abdominaux', C, 'Levez les jambes, genoux à 90°. Enroulez les épaules vers les genoux.'],
+    ['Toe_Touchers', 'Crunch mains aux pieds', 'Abdominaux', C, 'Levez les jambes à la verticale. Montez les mains vers les pieds.'],
+    ['Jackknife_Sit-Up', 'Portefeuille', 'Abdominaux', C, 'Allongez-vous, bras derrière la tête. Montez les bras et les jambes en même temps.'],
+    ['Cocoons', 'Cocon', 'Abdominaux', C, 'Allongez-vous, bras derrière la tête. Ramenez les genoux et les bras vers la poitrine.'],
     ['Leg_Pull-In', 'Ramenés de genoux', 'Abdominaux', C, 'Asseyez-vous, mains derrière vous. Ramenez les genoux vers la poitrine, puis tendez les jambes.'],
+  ],
+  bwAbsLow: [
+    ['Flutter_Kicks', 'Battements de jambes', 'Bas des abdominaux', C, 'Allongez-vous, jambes tendues près du sol. Faites des petits battements.', 's'],
+    ['Scissor_Kick', 'Ciseaux', 'Bas des abdominaux', C, 'Croisez les jambes tendues près du sol. Gardez le bas du dos au sol.', 's'],
+    ['Bent-Knee_Hip_Raise', 'Relevé de bassin', 'Bas des abdominaux', C, 'Allongez-vous, genoux fléchis. Ramenez les genoux vers la poitrine et décollez le bassin.'],
+    ['Flat_Bench_Lying_Leg_Raise', 'Relevés de jambes allongé', 'Bas des abdominaux', C, 'Allongez-vous, jambes tendues. Montez les jambes à la verticale. Descendez lentement.'],
+    ['Bottoms_Up', 'Chandelle', 'Bas des abdominaux', C, 'Levez les jambes à la verticale. Poussez les pieds vers le plafond et décollez le bassin.'],
+    ['Seated_Leg_Tucks', 'Ramenés de genoux assis', 'Bas des abdominaux', C, 'Asseyez-vous au bord d\'une chaise. Ramenez les genoux vers la poitrine, puis tendez les jambes.'],
+  ],
+  bwObliques: [
+    ['Air_Bike', 'Crunch vélo', 'Obliques', C, 'Amenez le coude vers le genou opposé. Alternez sans tirer sur la nuque.'],
+    ['Cross-Body_Crunch', 'Crunch croisé', 'Obliques', C, 'Montez une épaule vers le genou opposé. Alternez les côtés.'],
+    ['Oblique_Crunches_-_On_The_Floor', 'Crunch oblique au sol', 'Obliques', C, 'Couchez les genoux sur un côté. Enroulez le buste vers le haut. Changez de côté.'],
+    ['Alternate_Heel_Touchers', 'Touches talons', 'Obliques', C, 'Allongez-vous, genoux fléchis. Touchez un talon, puis l\'autre, épaules décollées.'],
+    ['Side_Jackknife', 'Portefeuille latéral', 'Obliques', C, 'Allongez-vous sur le côté. Montez le buste et la jambe du dessus en même temps. Changez de côté.'],
   ],
   bwCardio: [
     ['Mountain_Climbers', 'Mountain climbers', 'Corps entier', C, 'Partez en position de pompe. Ramenez les genoux vers la poitrine, vite et en alternance.', 's'],
@@ -249,7 +266,8 @@ export const PATTERN_LABEL: Record<Pattern, string> = {
   pushV: 'Épaules', lateral: 'Épaules (latéral)', rearDelt: 'Arrière d\'épaules',
   pullV: 'Tirage vertical', pullH: 'Tirage horizontal', biceps: 'Biceps', triceps: 'Triceps',
   core: 'Abdominaux', bwLegs: 'Maison : jambes', bwPush: 'Maison : poussée', bwPull: 'Maison : dos',
-  bwGlute: 'Maison : fessiers', bwCore: 'Maison : abdominaux', bwCardio: 'Maison : cardio',
+  bwGlute: 'Maison : fessiers', bwCore: 'Maison : abdominaux', bwAbsLow: 'Maison : bas des abdominaux',
+  bwObliques: 'Maison : obliques', bwCardio: 'Maison : cardio',
   stretch: 'Étirements', cardio: 'Cardio',
 }
 
